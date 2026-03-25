@@ -8,8 +8,6 @@ All tests use MockExplainer (no API key needed) and in-memory ChromaDB.
 Run:    pytest tests/test_agent.py -v
 """
 
-import os
-import tempfile
 import pytest
 
 from graphlens.core.analyzer import ImpactReport, RiskLevel

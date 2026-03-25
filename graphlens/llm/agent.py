@@ -247,8 +247,10 @@ class GraphLensAgent:
         if explainer:
             steps.append("Generating LLM explanation...")
             try:
-                explanation = explainer.explain(report, rag_context=rag_context)
-                steps.append(f"Explanation generated (model: {explanation.model_used})")
+                explanation = explainer.explain(
+                    report, rag_context=rag_context)
+                steps.append(
+                    f"Explanation generated (model: {explanation.model_used})")
             except Exception as e:
                 steps.append(f"LLM failed: {e}")
 

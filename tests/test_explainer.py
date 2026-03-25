@@ -235,7 +235,7 @@ def test_gemini_real_api_call():
     Run with: pytest tests/test_explainer.py -m integration
     """
     api_key = os.environ.get("GEMINI_API_KEY")
-    if skip_condition := not api_key:
+    if not api_key:
         pytest.skip("GEMINI_API_KEY not set — skipping integration test")
 
     src = """

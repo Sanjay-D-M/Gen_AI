@@ -37,7 +37,8 @@ class GraphBuildResult:
     graph: nx.DiGraph
     node_count: int
     edge_count: int
-    unresolved_calls: list[str]   # call names we couldn't map to a known function
+    # call names we couldn't map to a known function
+    unresolved_calls: list[str]
 
 
 # ── Builder ───────────────────────────────────────────────────────────────────

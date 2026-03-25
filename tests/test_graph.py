@@ -83,7 +83,8 @@ def callee():
     assert caller_nodes and callee_nodes
 
     callees = cg.direct_callees(caller_nodes[0])
-    callee_ids = [cg.get_node_meta(n).qualified_name for n in callees if cg.get_node_meta(n)]
+    callee_ids = [cg.get_node_meta(
+        n).qualified_name for n in callees if cg.get_node_meta(n)]
     assert "callee" in callee_ids
 
 
@@ -98,7 +99,8 @@ def target():
     cg = build_graph_from_source(src)
     target_nodes = cg.find_node("target")
     callers = cg.direct_callers(target_nodes[0])
-    caller_names = [cg.get_node_meta(n).qualified_name for n in callers if cg.get_node_meta(n)]
+    caller_names = [cg.get_node_meta(
+        n).qualified_name for n in callers if cg.get_node_meta(n)]
     assert "caller" in caller_names
 
 
@@ -126,7 +128,8 @@ def shared(): pass
     cg = build_graph_from_source(src)
     shared_nodes = cg.find_node("shared")
     callers = cg.direct_callers(shared_nodes[0])
-    caller_names = [cg.get_node_meta(n).qualified_name for n in callers if cg.get_node_meta(n)]
+    caller_names = [cg.get_node_meta(
+        n).qualified_name for n in callers if cg.get_node_meta(n)]
     assert "a" in caller_names
     assert "b" in caller_names
     assert "c" in caller_names
@@ -170,7 +173,8 @@ def d(): pass
     d_nodes = cg.find_node("d")
     # max_depth=1 → only direct callers
     callers_d1 = cg.transitive_callers(d_nodes[0], max_depth=1)
-    names_d1 = [cg.get_node_meta(n).qualified_name for n in callers_d1 if cg.get_node_meta(n)]
+    names_d1 = [cg.get_node_meta(
+        n).qualified_name for n in callers_d1 if cg.get_node_meta(n)]
     assert "c" in names_d1
     assert "b" not in names_d1
     assert "a" not in names_d1
@@ -190,7 +194,8 @@ def step_two():
     cg = build_graph_from_source(src)
     entry_nodes = cg.find_node("entry")
     callees = cg.transitive_callees(entry_nodes[0], max_depth=5)
-    callee_names = [cg.get_node_meta(n).qualified_name for n in callees if cg.get_node_meta(n)]
+    callee_names = [cg.get_node_meta(
+        n).qualified_name for n in callees if cg.get_node_meta(n)]
     assert "step_one" in callee_names
     assert "step_two" in callee_names
 
@@ -318,5 +323,6 @@ def test_cross_file_edge_resolved():
 
     handler_nodes = cg.find_node("handler")
     callees = cg.direct_callees(handler_nodes[0])
-    callee_names = [cg.get_node_meta(n).qualified_name for n in callees if cg.get_node_meta(n)]
+    callee_names = [cg.get_node_meta(
+        n).qualified_name for n in callees if cg.get_node_meta(n)]
     assert "process" in callee_names

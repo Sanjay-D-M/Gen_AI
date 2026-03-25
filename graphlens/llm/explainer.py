@@ -20,9 +20,9 @@ Usage:
 import os
 import textwrap
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
-from graphlens.core.analyzer import ImpactReport, RiskLevel
+from graphlens.core.analyzer import ImpactReport
 
 
 # ── Lazy import for google-genai ──────────────────────────────────────────────
@@ -121,7 +121,8 @@ class GeminiExplainer:
     If both are provided, the constructor argument takes priority.
     """
 
-    DEFAULT_MODEL = "gemini-2.0-flash"    # fast + cheap for dev; swap to gemini-2.0-pro for paper
+    # fast + cheap for dev; swap to gemini-2.0-pro for paper
+    DEFAULT_MODEL = "gemini-2.0-flash"
 
     def __init__(
         self,
@@ -191,9 +192,9 @@ class GeminiExplainer:
         """
         sections = _split_sections(raw_text)
 
-        explanation    = sections.get("Impact Summary", raw_text).strip()
-        warnings_text  = sections.get("What To Watch Out For", "")
-        tests_text     = sections.get("Suggested Tests", "")
+        explanation = sections.get("Impact Summary", raw_text).strip()
+        warnings_text = sections.get("What To Watch Out For", "")
+        tests_text = sections.get("Suggested Tests", "")
 
         change_warnings = _extract_bullets(warnings_text)
         suggested_tests = _extract_bullets(tests_text)
@@ -226,7 +227,7 @@ def _split_sections(text: str) -> dict[str, str]:
     for line in text.splitlines():
         # Match ## Header or **Header**
         header_match = re.match(r"^#{1,3}\s+(.+)$", line.strip())
-        bold_match   = re.match(r"^\*\*(.+)\*\*\s*$", line.strip())
+        bold_match = re.match(r"^\*\*(.+)\*\*\s*$", line.strip())
         match = header_match or bold_match
 
         if match:

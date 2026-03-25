@@ -131,7 +131,7 @@ def target(): pass
 """
     report = make_analyzer(src).analyze("target")
     direct_names = {f.qualified_name for f in report.direct_callers}
-    trans_names  = {f.qualified_name for f in report.transitive_callers}
+    trans_names = {f.qualified_name for f in report.transitive_callers}
     assert direct_names.isdisjoint(trans_names)
 
 
@@ -163,7 +163,8 @@ def b(): a()
 def target(): pass
 """
     report = make_analyzer(src).analyze("target")
-    assert report.total_affected == len(report.direct_callers) + len(report.transitive_callers)
+    assert report.total_affected == len(
+        report.direct_callers) + len(report.transitive_callers)
 
 
 def test_total_affected_zero_for_isolated():
@@ -222,7 +223,7 @@ def d(): e()
 def e(): target()
 def target(): pass
 """
-    few_report  = make_analyzer(few_src).analyze("target")
+    few_report = make_analyzer(few_src).analyze("target")
     many_report = make_analyzer(many_src).analyze("target")
     assert many_report.risk_score > few_report.risk_score
 
@@ -237,7 +238,7 @@ def a(): target()
 def target(): a()
 """
     nc = make_analyzer(no_cycle_src).analyze("target")
-    c  = make_analyzer(cycle_src).analyze("target")
+    c = make_analyzer(cycle_src).analyze("target")
     assert c.risk_score > nc.risk_score
 
 

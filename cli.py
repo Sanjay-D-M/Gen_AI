@@ -96,9 +96,11 @@ def scan(path, json_out):
         click.echo(json.dumps(all_functions, indent=2))
         return
 
-    console.print(Rule("[bold]GraphLens[/bold] · Function Scanner", style="dim"))
+    console.print(
+        Rule("[bold]GraphLens[/bold] · Function Scanner", style="dim"))
 
-    table = Table(box=box.SIMPLE_HEAD, show_header=True, header_style="bold dim")
+    table = Table(box=box.SIMPLE_HEAD, show_header=True,
+                  header_style="bold dim")
     table.add_column("Function", style="cyan", no_wrap=True)
     table.add_column("Class", style="dim")
     table.add_column("File", style="dim")
@@ -115,7 +117,8 @@ def scan(path, json_out):
         )
 
     console.print(table)
-    console.print(f"\n  [dim]Total: {len(all_functions)} function(s) across {len(py_files)} file(s)[/dim]")
+    console.print(
+        f"\n  [dim]Total: {len(all_functions)} function(s) across {len(py_files)} file(s)[/dim]")
 
 
 # ── graph command ─────────────────────────────────────────────────────────────
@@ -181,7 +184,8 @@ def show_graph(path, json_out):
             for callee in callees:
                 console.print(f"    [dim]→[/dim] {callee}")
         else:
-            console.print(f"  [dim]{meta.qualified_name}[/dim]  [dim](no outgoing calls)[/dim]")
+            console.print(
+                f"  [dim]{meta.qualified_name}[/dim]  [dim](no outgoing calls)[/dim]")
 
 
 # ── analyze command ───────────────────────────────────────────────────────────
@@ -213,7 +217,8 @@ def analyze(path, target, depth, no_llm, mock_llm, json_out, api_key):
         sys.exit(1)
 
     if not json_out:
-        console.print(Rule("[bold]GraphLens[/bold] · Static Impact Analysis", style="dim"))
+        console.print(
+            Rule("[bold]GraphLens[/bold] · Static Impact Analysis", style="dim"))
         console.print(f"  [dim]Scanning {len(py_files)} file(s)...[/dim]")
 
     parser = PythonASTParser()
@@ -259,7 +264,8 @@ def analyze(path, target, depth, no_llm, mock_llm, json_out, api_key):
                 try:
                     explainer = GeminiExplainer(api_key=api_key)
                 except Exception as e:
-                    console.print(f"[yellow]LLM init failed ({e}) — using mock.[/yellow]")
+                    console.print(
+                        f"[yellow]LLM init failed ({e}) — using mock.[/yellow]")
                     explainer = MockExplainer()
 
         if not json_out:
@@ -305,7 +311,8 @@ def agent(path, query, depth, no_rag, mock_llm, json_out, api_key):
     use_llm_mock = mock_llm or not api_key
 
     if not json_out:
-        console.print(Rule("[bold]GraphLens[/bold] · Agentic Analysis", style="dim"))
+        console.print(
+            Rule("[bold]GraphLens[/bold] · Agentic Analysis", style="dim"))
         console.print(f"  [dim]Query: \"{query}\"[/dim]\n")
 
     # ── Initialize agent ──────────────────────────────────────────────
@@ -354,13 +361,14 @@ def _print_rich(report: ImpactReport, explanation_result):
     header.append(f"  {report.target_name}\n", style="bold white")
     header.append(f"  {report.target_file}  ", style="dim")
     header.append(f"line {report.target_lineno}\n\n", style="dim")
-    header.append(f"  Risk  ", style="dim")
+    header.append("  Risk  ", style="dim")
     header.append(f"{risk_label}  ", style=f"bold {risk_color}")
     header.append(f"(score {report.risk_score}/100)\n", style="dim")
-    header.append(f"  Total affected  ", style="dim")
+    header.append("  Total affected  ", style="dim")
     header.append(f"{report.total_affected} function(s)", style="bold white")
 
-    console.print(Panel(header, title="[bold]Target Function[/bold]", border_style="dim"))
+    console.print(
+        Panel(header, title="[bold]Target Function[/bold]", border_style="dim"))
 
     if report.in_cycle:
         cycle_str = "  ·  ".join(report.cycle_members)
@@ -371,38 +379,47 @@ def _print_rich(report: ImpactReport, explanation_result):
 
     # Callers / callees tables
     if report.direct_callers:
-        console.print(f"\n[bold]Direct callers[/bold] [dim]({len(report.direct_callers)})[/dim]")
-        t = Table(box=box.SIMPLE_HEAD, show_header=True, header_style="bold dim", padding=(0, 1))
+        console.print(
+            f"\n[bold]Direct callers[/bold] [dim]({len(report.direct_callers)})[/dim]")
+        t = Table(box=box.SIMPLE_HEAD, show_header=True,
+                  header_style="bold dim", padding=(0, 1))
         t.add_column("Function", style="cyan")
         t.add_column("File", style="dim")
         t.add_column("Line", justify="right", style="dim")
         for fn in report.direct_callers:
-            t.add_row(fn.qualified_name, Path(fn.file_path).name, str(fn.lineno))
+            t.add_row(fn.qualified_name, Path(
+                fn.file_path).name, str(fn.lineno))
         console.print(t)
 
     if report.transitive_callers:
-        console.print(f"\n[bold]Transitive callers[/bold] [dim]({len(report.transitive_callers)})[/dim]")
-        t = Table(box=box.SIMPLE_HEAD, show_header=True, header_style="bold dim", padding=(0, 1))
+        console.print(
+            f"\n[bold]Transitive callers[/bold] [dim]({len(report.transitive_callers)})[/dim]")
+        t = Table(box=box.SIMPLE_HEAD, show_header=True,
+                  header_style="bold dim", padding=(0, 1))
         t.add_column("Function", style="cyan")
         t.add_column("Depth", justify="right")
         t.add_column("File", style="dim")
         t.add_column("Line", justify="right", style="dim")
         for fn in sorted(report.transitive_callers, key=lambda f: f.depth):
-            t.add_row(fn.qualified_name, str(fn.depth), Path(fn.file_path).name, str(fn.lineno))
+            t.add_row(fn.qualified_name, str(fn.depth),
+                      Path(fn.file_path).name, str(fn.lineno))
         console.print(t)
 
     if report.direct_callees:
-        console.print(f"\n[bold]Dependencies (direct callees)[/bold] [dim]({len(report.direct_callees)})[/dim]")
-        t = Table(box=box.SIMPLE_HEAD, show_header=True, header_style="bold dim", padding=(0, 1))
+        console.print(
+            f"\n[bold]Dependencies (direct callees)[/bold] [dim]({len(report.direct_callees)})[/dim]")
+        t = Table(box=box.SIMPLE_HEAD, show_header=True,
+                  header_style="bold dim", padding=(0, 1))
         t.add_column("Function", style="green")
         t.add_column("File", style="dim")
         t.add_column("Line", justify="right", style="dim")
         for fn in report.direct_callees:
-            t.add_row(fn.qualified_name, Path(fn.file_path).name, str(fn.lineno))
+            t.add_row(fn.qualified_name, Path(
+                fn.file_path).name, str(fn.lineno))
         console.print(t)
 
     # Risk reasons
-    console.print(f"\n[bold]Risk reasons[/bold]")
+    console.print("\n[bold]Risk reasons[/bold]")
     for reason in report.risk_reasons:
         console.print(f"  [dim]•[/dim] {reason}")
 
@@ -447,18 +464,21 @@ def _print_agent_rich(response):
     header.append(f"  {report.target_name}\n", style="bold white")
     header.append(f"  {report.target_file}  ", style="dim")
     header.append(f"line {report.target_lineno}\n\n", style="dim")
-    header.append(f"  Risk  ", style="dim")
+    header.append("  Risk  ", style="dim")
     header.append(f"{risk_label}  ", style=f"bold {risk_color}")
     header.append(f"(score {report.risk_score}/100)\n", style="dim")
-    header.append(f"  Total affected  ", style="dim")
+    header.append("  Total affected  ", style="dim")
     header.append(f"{report.total_affected} function(s)", style="bold white")
-    console.print(Panel(header, title="[bold]Target Function[/bold]", border_style="dim"))
+    console.print(
+        Panel(header, title="[bold]Target Function[/bold]", border_style="dim"))
 
     # RAG retrieval info
     if response.retrieval:
         ret = response.retrieval
-        console.print(f"\n[bold]RAG Retrieval[/bold] [dim]({ret.strategy})[/dim]")
-        t = Table(box=box.SIMPLE_HEAD, show_header=True, header_style="bold dim", padding=(0, 1))
+        console.print(
+            f"\n[bold]RAG Retrieval[/bold] [dim]({ret.strategy})[/dim]")
+        t = Table(box=box.SIMPLE_HEAD, show_header=True,
+                  header_style="bold dim", padding=(0, 1))
         t.add_column("Function", style="cyan")
         t.add_column("Role", style="dim")
         t.add_column("Reason", style="dim")
@@ -470,24 +490,29 @@ def _print_agent_rich(response):
 
     # Callers
     if report.direct_callers:
-        console.print(f"\n[bold]Direct callers[/bold] [dim]({len(report.direct_callers)})[/dim]")
+        console.print(
+            f"\n[bold]Direct callers[/bold] [dim]({len(report.direct_callers)})[/dim]")
         for fn in report.direct_callers:
-            console.print(f"  [cyan]{fn.qualified_name}[/cyan]  [dim]{Path(fn.file_path).name}:{fn.lineno}[/dim]")
+            console.print(
+                f"  [cyan]{fn.qualified_name}[/cyan]  [dim]{Path(fn.file_path).name}:{fn.lineno}[/dim]")
 
     if report.transitive_callers:
-        console.print(f"\n[bold]Transitive callers[/bold] [dim]({len(report.transitive_callers)})[/dim]")
+        console.print(
+            f"\n[bold]Transitive callers[/bold] [dim]({len(report.transitive_callers)})[/dim]")
         for fn in sorted(report.transitive_callers, key=lambda f: f.depth):
-            console.print(f"  [dim][depth {fn.depth}][/dim] [cyan]{fn.qualified_name}[/cyan]")
+            console.print(
+                f"  [dim][depth {fn.depth}][/dim] [cyan]{fn.qualified_name}[/cyan]")
 
     # Risk reasons
-    console.print(f"\n[bold]Risk reasons[/bold]")
+    console.print("\n[bold]Risk reasons[/bold]")
     for reason in report.risk_reasons:
         console.print(f"  [dim]•[/dim] {reason}")
 
     # LLM explanation
     if response.explanation:
         console.print()
-        console.print(Rule("[dim]LLM Explanation (RAG-enhanced)[/dim]", style="dim"))
+        console.print(
+            Rule("[dim]LLM Explanation (RAG-enhanced)[/dim]", style="dim"))
         console.print(Panel(
             response.explanation.explanation,
             title="[bold]Impact Summary[/bold]",
@@ -535,7 +560,8 @@ def _print_json(report: ImpactReport, explanation_result):
             for f in report.direct_callers
         ],
         "transitive_callers": [
-            {"name": f.qualified_name, "file": f.file_path, "lineno": f.lineno, "depth": f.depth}
+            {"name": f.qualified_name, "file": f.file_path,
+                "lineno": f.lineno, "depth": f.depth}
             for f in report.transitive_callers
         ],
         "direct_callees": [
@@ -576,7 +602,8 @@ def _print_agent_json(response):
             for f in report.direct_callers
         ],
         "transitive_callers": [
-            {"name": f.qualified_name, "file": f.file_path, "lineno": f.lineno, "depth": f.depth}
+            {"name": f.qualified_name, "file": f.file_path,
+                "lineno": f.lineno, "depth": f.depth}
             for f in report.transitive_callers
         ],
         "rag": {

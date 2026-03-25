@@ -25,7 +25,7 @@ Usage:
     context   = result.to_llm_context(impact_report)
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from graphlens.core.graph import CallGraph
 from graphlens.core.analyzer import ImpactReport
@@ -41,7 +41,8 @@ class RetrievedFunction:
     qualified_name:   str
     file_path:        str
     lineno:           int
-    role:             str        # "entry-point" | "leaf" | "hub" | "internal" | "isolated" | "unknown"
+    # "entry-point" | "leaf" | "hub" | "internal" | "isolated" | "unknown"
+    role:             str
     similarity:       float      # 0–1, higher = more relevant
     retrieval_reason: str        # "semantic" | "graph-neighbour" | "target"
 

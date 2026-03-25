@@ -8,11 +8,10 @@ All tests use ephemeral (in-memory) ChromaDB — no API calls needed.
 Run:    pytest tests/test_retriever.py -v
 """
 
-import pytest
 
 from graphlens.core.parser import PythonASTParser
 from graphlens.core.graph import CallGraphBuilder, CallGraph
-from graphlens.core.analyzer import ImpactAnalyzer, ImpactReport
+from graphlens.core.analyzer import ImpactAnalyzer
 from graphlens.llm.embedder import GraphEmbedder
 from graphlens.llm.retriever import (
     SemanticRetriever,
@@ -21,7 +20,6 @@ from graphlens.llm.retriever import (
     RetrievedFunction,
     build_rag_query,
     _determine_role,
-    _ensure_target_included,
     _embedder_to_retrieved,
 )
 

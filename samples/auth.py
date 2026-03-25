@@ -26,7 +26,6 @@ def validate_token(token):
 
 def decode_jwt(token):
     """Decode and verify a JWT. (stub)"""
-    pass
 
 
 def get_profile(request):

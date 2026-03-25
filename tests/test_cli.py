@@ -8,7 +8,6 @@ Run with:  pytest tests/test_cli.py -v
 
 import json
 import pytest
-from pathlib import Path
 from click.testing import CliRunner
 
 from cli import cli
@@ -100,7 +99,8 @@ def test_analyze_shows_risk_level(runner, sample_file):
         "--mock-llm",
     ])
     # One of the four risk levels must appear
-    assert any(level in result.output for level in ["LOW", "MEDIUM", "HIGH", "CRITICAL"])
+    assert any(level in result.output for level in [
+               "LOW", "MEDIUM", "HIGH", "CRITICAL"])
 
 
 def test_analyze_shows_direct_callers(runner, sample_file):

@@ -30,7 +30,7 @@ Design decisions:
     keep the index across runs for large projects.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import chromadb
@@ -123,12 +123,13 @@ class GraphEmbedder:
         functions = call_graph.all_functions()
 
         if not functions:
-            raise ValueError("Cannot index an empty call graph (no functions found).")
+            raise ValueError(
+                "Cannot index an empty call graph (no functions found).")
 
         # Delete existing collection if it exists, then recreate
         try:
             self._client.delete_collection(self._collection_name)
-        except Exception:
+        except Exception:  # nosec B110
             pass
 
         self._collection = self._client.create_collection(
@@ -153,7 +154,8 @@ class GraphEmbedder:
             metadatas.append(meta_dict)
 
         if not ids:
-            raise ValueError("No valid functions to index (all metadata was None).")
+            raise ValueError(
+                "No valid functions to index (all metadata was None).")
 
         self._collection.add(
             ids=ids,
@@ -222,7 +224,8 @@ class GraphEmbedder:
                     lineno=meta_dict.get("lineno", 0),
                     end_lineno=meta_dict.get("end_lineno", 0),
                     class_name=meta_dict.get("class_name") or None,
-                    decorators=meta_dict.get("decorators", "").split(",") if meta_dict.get("decorators") else [],
+                    decorators=meta_dict.get("decorators", "").split(
+                        ",") if meta_dict.get("decorators") else [],
                     distance=distance,
                     document=document,
                 ))
@@ -258,7 +261,8 @@ class GraphEmbedder:
                 lineno=meta_dict.get("lineno", 0),
                 end_lineno=meta_dict.get("end_lineno", 0),
                 class_name=meta_dict.get("class_name") or None,
-                decorators=meta_dict.get("decorators", "").split(",") if meta_dict.get("decorators") else [],
+                decorators=meta_dict.get("decorators", "").split(
+                    ",") if meta_dict.get("decorators") else [],
                 distance=0.0,
                 document=document,
             )
@@ -290,7 +294,8 @@ class GraphEmbedder:
         ]
 
         for i, r in enumerate(query_result.results, 1):
-            lines.append(f"─── [{i}] {r.qualified_name} (relevance {r.relevance_score:.2f}) ───")
+            lines.append(
+                f"─── [{i}] {r.qualified_name} (relevance {r.relevance_score:.2f}) ───")
             lines.append(r.document)
             lines.append("")
 
@@ -328,7 +333,8 @@ def _build_document(node_id: str, meta: NodeMeta, cg: CallGraph) -> str:
     will match the right functions.
     """
     parts = [f"Function: {meta.qualified_name}"]
-    parts.append(f"File: {Path(meta.file_path).name}, line {meta.lineno}-{meta.end_lineno}")
+    parts.append(
+        f"File: {Path(meta.file_path).name}, line {meta.lineno}-{meta.end_lineno}")
 
     if meta.class_name:
         parts.append(f"Class: {meta.class_name}")

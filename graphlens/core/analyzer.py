@@ -14,7 +14,7 @@ The ImpactReport contains:
 No LLM calls happen here — this module is purely deterministic.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 
 from graphlens.core.graph import CallGraph, NodeMeta
@@ -23,9 +23,9 @@ from graphlens.core.graph import CallGraph, NodeMeta
 # ── Risk levels ───────────────────────────────────────────────────────────────
 
 class RiskLevel(str, Enum):
-    LOW      = "LOW"
-    MEDIUM   = "MEDIUM"
-    HIGH     = "HIGH"
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
     CRITICAL = "CRITICAL"
 
 
@@ -92,7 +92,8 @@ class ImpactReport:
         ]
 
         if self.in_cycle:
-            lines.append(f"⚠ CYCLE DETECTED — target is part of a recursive chain:")
+            lines.append(
+                "⚠ CYCLE DETECTED — target is part of a recursive chain:")
             lines.append(f"  Members: {', '.join(self.cycle_members)}")
             lines.append("")
 
@@ -104,17 +105,21 @@ class ImpactReport:
         if self.direct_callers:
             lines.append(f"Direct callers ({len(self.direct_callers)}):")
             for fn in self.direct_callers:
-                lines.append(f"  [depth 1] {fn.qualified_name}  ({fn.file_path}:{fn.lineno})")
+                lines.append(
+                    f"  [depth 1] {fn.qualified_name}  ({fn.file_path}:{fn.lineno})")
             lines.append("")
 
         if self.direct_callees:
-            lines.append(f"Direct callees / dependencies ({len(self.direct_callees)}):")
+            lines.append(
+                f"Direct callees / dependencies ({len(self.direct_callees)}):")
             for fn in self.direct_callees:
-                lines.append(f"  → {fn.qualified_name}  ({fn.file_path}:{fn.lineno})")
+                lines.append(
+                    f"  → {fn.qualified_name}  ({fn.file_path}:{fn.lineno})")
             lines.append("")
 
         if self.transitive_callers:
-            lines.append(f"Transitive callers ({len(self.transitive_callers)}):")
+            lines.append(
+                f"Transitive callers ({len(self.transitive_callers)}):")
             for fn in sorted(self.transitive_callers, key=lambda f: f.depth):
                 lines.append(
                     f"  [depth {fn.depth}] {fn.qualified_name}  ({fn.file_path}:{fn.lineno})"
@@ -139,10 +144,10 @@ class ImpactAnalyzer:
     """
 
     # Risk score weights
-    _W_DIRECT      = 5    # per direct caller
-    _W_TRANSITIVE  = 2    # per transitive caller
-    _W_CYCLE       = 20   # flat penalty for being in a cycle
-    _W_DEEP        = 10   # bonus if blast radius reaches depth >= 3
+    _W_DIRECT = 5    # per direct caller
+    _W_TRANSITIVE = 2    # per transitive caller
+    _W_CYCLE = 20   # flat penalty for being in a cycle
+    _W_DEEP = 10   # bonus if blast radius reaches depth >= 3
 
     def __init__(self, call_graph: CallGraph, max_depth: int = 5):
         self.cg = call_graph
@@ -180,19 +185,21 @@ class ImpactAnalyzer:
 
         meta: NodeMeta = self.cg.get_node_meta(node_id)
         if meta is None:
-            raise ValueError(f"Node '{node_id}' has no metadata (unresolved stub).")
+            raise ValueError(
+                f"Node '{node_id}' has no metadata (unresolved stub).")
 
         # ── Direct relationships ──────────────────────────────────────
-        direct_caller_ids  = self.cg.direct_callers(node_id)
-        direct_callee_ids  = self.cg.direct_callees(node_id)
+        direct_caller_ids = self.cg.direct_callers(node_id)
+        direct_callee_ids = self.cg.direct_callees(node_id)
 
-        direct_callers  = self._to_affected(direct_caller_ids, depth=1)
-        direct_callees  = self._to_affected(direct_callee_ids, depth=1)
+        direct_callers = self._to_affected(direct_caller_ids, depth=1)
+        direct_callees = self._to_affected(direct_callee_ids, depth=1)
 
         # ── Transitive callers ────────────────────────────────────────
-        all_caller_map  = self.cg.transitive_callers(node_id, max_depth=self.max_depth)
+        all_caller_map = self.cg.transitive_callers(
+            node_id, max_depth=self.max_depth)
         # Separate depth-1 (already captured) from deeper ones
-        transitive_map  = {n: d for n, d in all_caller_map.items() if d > 1}
+        transitive_map = {n: d for n, d in all_caller_map.items() if d > 1}
         transitive_callers = self._to_affected_from_map(transitive_map)
 
         # ── Cycle detection ───────────────────────────────────────────
@@ -249,7 +256,7 @@ class ImpactAnalyzer:
         reasons = []
 
         n_direct = len(direct_callers)
-        n_trans  = len(transitive_callers)
+        n_trans = len(transitive_callers)
         max_depth_seen = max(all_caller_map.values(), default=0)
 
         # Direct caller contribution
@@ -286,7 +293,8 @@ class ImpactAnalyzer:
 
         # No callers — lowest risk
         if n_direct == 0 and n_trans == 0:
-            reasons.append("No callers found — this function appears to be a leaf or entry point.")
+            reasons.append(
+                "No callers found — this function appears to be a leaf or entry point.")
 
         return score, reasons
 

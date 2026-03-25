@@ -23,7 +23,8 @@ class FunctionInfo:
     end_lineno: int
     file_path: str
     class_name: str | None     # None if it's a module-level function
-    calls: list[str] = field(default_factory=list)   # names of functions called inside this one
+    # names of functions called inside this one
+    calls: list[str] = field(default_factory=list)
     decorators: list[str] = field(default_factory=list)
 
 
@@ -31,7 +32,8 @@ class FunctionInfo:
 class ImportInfo:
     """Represents a single import statement."""
     module: str                # e.g. "os.path", "collections"
-    names: list[str]           # e.g. ["join", "exists"] for `from os.path import join, exists`
+    # e.g. ["join", "exists"] for `from os.path import join, exists`
+    names: list[str]
     lineno: int
     is_from_import: bool       # True for `from x import y`, False for `import x`
 
@@ -131,7 +133,8 @@ class _ASTVisitor(ast.NodeVisitor):
         self.imports: list[ImportInfo] = []
 
         self._class_stack: list[str] = []       # current class nesting
-        self._function_stack: list[FunctionInfo] = []  # current function nesting
+        # current function nesting
+        self._function_stack: list[FunctionInfo] = []
 
     # ── Class tracking ──────────────────────────────────────────────
 

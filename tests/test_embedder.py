@@ -8,7 +8,6 @@ All tests use ephemeral (in-memory) ChromaDB — nothing is written to disk.
 Run:    pytest tests/test_embedder.py -v
 """
 
-import os
 import tempfile
 import pytest
 
@@ -119,7 +118,8 @@ def test_index_returns_function_count():
     cg = make_call_graph(AUTH_SOURCE, "auth.py")
     embedder = GraphEmbedder()
     count = embedder.index(cg)
-    assert count == 6  # authenticate, extract_token, validate_token, decode_jwt, get_profile, admin_panel
+    # authenticate, extract_token, validate_token, decode_jwt, get_profile, admin_panel
+    assert count == 6
 
 
 def test_is_indexed_after_index():
@@ -254,7 +254,8 @@ def test_database_query_finds_db_functions():
     embedder = make_embedder(DB_SOURCE, "db.py")
     result = embedder.query("database connection", top_k=3)
     names = [r.qualified_name for r in result.results]
-    assert any("connect" in n.lower() or "database" in n.lower() for n in names)
+    assert any("connect" in n.lower() or "database" in n.lower()
+               for n in names)
 
 
 def test_query_finds_user_fetching():
@@ -283,8 +284,10 @@ def test_top_k_greater_than_index():
 def test_max_distance_filters():
     embedder = make_embedder()
     # Very low max_distance should filter out most/all results
-    result = embedder.query("something completely unrelated xyz", max_distance=0.001)
-    assert len(result.results) == 0 or all(r.distance <= 0.001 for r in result.results)
+    result = embedder.query(
+        "something completely unrelated xyz", max_distance=0.001)
+    assert len(result.results) == 0 or all(
+        r.distance <= 0.001 for r in result.results)
 
 
 def test_query_without_index_raises():

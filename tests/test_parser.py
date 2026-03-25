@@ -7,7 +7,7 @@ Run with:  pytest tests/test_parser.py -v
 """
 
 import pytest
-from graphlens.core.parser import PythonASTParser, FunctionInfo, ImportInfo
+from graphlens.core.parser import PythonASTParser
 
 
 @pytest.fixture
