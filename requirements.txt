@@ -1,0 +1,11 @@
+# Core dependencies
+click>=8.0
+rich>=13.0
+networkx>=3.0
+chromadb>=1.0
+
+# Optional: only needed for real Gemini API (not required for --mock-llm)
+# google-genai>=1.0
+
+# Dev / testing
+pytest>=9.0
