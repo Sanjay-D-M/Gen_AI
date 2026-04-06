@@ -1,0 +1,129 @@
+================================================================================
+        GRAPHLENS — HOW TO RUN ON ANY PYTHON REPOSITORY
+================================================================================
+
+REQUIREMENTS
+------------
+  - Python 3.11+
+  - pip
+
+SETUP (one-time)
+----------------
+  1. Navigate to the GraphLens project folder:
+
+       cd /home/sanjaydm/Documents/SEM6/genAI/GENAI_PROJECT/graphlens/graphlens
+
+  2. Activate the virtual environment:
+
+       source ../venv/bin/activate
+
+  3. Done! You're ready to run.
+
+
+--------------------------------------------------------------------------------
+OPTION A — Auto Inspect any repo (EASIEST, no setup needed)
+--------------------------------------------------------------------------------
+
+  Automatically scans a directory, finds the most critical functions,
+  and runs a full impact analysis demo — zero config required.
+
+  Usage:
+       python scripts/inspect_repo.py /path/to/any/python/repo
+
+  Examples:
+       python scripts/inspect_repo.py ~/Documents/Projects/myapp
+       python scripts/inspect_repo.py ~/Documents/Projects/platforms
+       python scripts/inspect_repo.py /home/user/work/django-project
+
+  What it does:
+    - Parses all .py files (safely ignores venv, node_modules, .git etc.)
+    - Prints the call graph stats (functions, edges, cycles)
+    - Identifies the TOP 3 most depended-upon functions
+    - Auto-runs a full impact analysis on the #1 function
+    - Prints a remediation plan and suggested tests
+
+
+--------------------------------------------------------------------------------
+OPTION B — CLI Commands (manual, gives full control)
+--------------------------------------------------------------------------------
+
+  Run from:
+       cd /home/sanjaydm/Documents/SEM6/genAI/GENAI_PROJECT/graphlens/graphlens
+       source ../venv/bin/activate
+
+  1. SCAN — list all functions in a repo:
+
+       python cli.py scan /path/to/repo
+
+  2. GRAPH — print the full call graph:
+
+       python cli.py graph /path/to/repo
+
+  3. ANALYZE — analyze impact of changing a specific function:
+
+       python cli.py analyze /path/to/repo --target <function_name> --no-llm
+       python cli.py analyze /path/to/repo --target <function_name> --mock-llm
+
+     Options:
+       --target   NAME    Name of the function to analyze (required)
+       --depth    N       Max transitive depth to trace (default: 5)
+       --no-llm           Skip LLM, show static graph result only
+       --mock-llm         Use fake LLM output (no API key needed)
+       --json-out         Output raw JSON instead of pretty print
+
+  4. STATUS — show config and index info:
+
+       python cli.py status /path/to/repo
+
+  5. GRAPH with JSON output (for scripts/comparisons):
+
+       python cli.py graph /path/to/repo --json-out
+
+
+--------------------------------------------------------------------------------
+OPTION C — Benchmark Runner (for research / paper evaluation)
+--------------------------------------------------------------------------------
+
+  Computes Precision, Recall, and Hallucination Rate against static ground truth.
+
+  Usage:
+       python scripts/benchmark_runner.py \
+           --repo /path/to/repo/or/file.py \
+           --target <function_name> \
+           --query "What functions depend on <function_name>?"
+
+  Example:
+       python scripts/benchmark_runner.py \
+           --repo ~/Documents/Projects/platforms/one-task-api/main.py \
+           --target build_prompt \
+           --query "What functions depend on build_prompt?"
+
+  Output:
+       {
+         "precision": 1.0,
+         "recall": 1.0,
+         "hallucination_rate": 0.0,
+         "true_positives": 1,
+         "false_positives": 0,
+         "false_negatives": 0
+       }
+
+
+--------------------------------------------------------------------------------
+TIPS
+--------------------------------------------------------------------------------
+
+  - If a function name is ambiguous (exists in multiple files), point to the 
+    specific file instead of the whole directory:
+       
+       python cli.py analyze /path/to/specific_file.py --target my_function
+
+  - Directories automatically excluded from scanning:
+       venv, .venv, env, .git, __pycache__, node_modules, dist, build
+
+  - To use the real Gemini LLM instead of mock, set your API key first:
+
+       export GEMINI_API_KEY="your-key-here"
+       python cli.py analyze /path/to/repo --target my_function
+
+================================================================================

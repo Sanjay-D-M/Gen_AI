@@ -22,3 +22,6 @@ testpaths = ["tests"]
 markers = [
     "integration: tests that require live API keys (deselect with -m 'not integration')",
 ]
+
+[tool.setuptools.packages.find]
+include = ["graphlens", "graphlens.*"]

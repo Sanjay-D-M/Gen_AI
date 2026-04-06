@@ -6,9 +6,11 @@ __pycache__/
 # Virtual environments
 venv/
 .venv/
+env/
 
-# Pytest
+# Pytest / type-checker caches
 .pytest_cache/
+.mypy_cache/
 
 # ChromaDB local storage
 chroma_db/
@@ -27,3 +29,7 @@ Thumbs.db
 dist/
 build/
 *.egg-info/
+
+# One-off helper scripts (generated during dev)
+fix_cli.py
+update_cli*.py

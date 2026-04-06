@@ -35,6 +35,11 @@ from graphlens.core.analyzer import ImpactAnalyzer, ImpactReport, RiskLevel
 from graphlens.llm.explainer import GeminiExplainer, MockExplainer
 from graphlens.llm.agent import GraphLensAgent
 
+from graphlens.config import (
+    GraphLensConfig, config_exists, load_config, save_config, 
+    reset_config, get_index_dir, save_index_meta, load_index_meta
+)
+
 console = Console()
 
 
@@ -51,7 +56,7 @@ RISK_STYLE = {
 # ── CLI group ─────────────────────────────────────────────────────────────────
 
 @click.group()
-@click.version_option("0.2.0", prog_name="graphlens")
+@click.version_option("0.1.0", prog_name="graphlens")
 def cli():
     """
     GraphLens — deterministic code review and change impact analysis.
@@ -64,7 +69,7 @@ def cli():
 # ── scan command ──────────────────────────────────────────────────────────────
 
 @cli.command()
-@click.argument("path", type=click.Path(exists=True))
+@click.argument("path", type=click.Path(exists=True), default=".")
 @click.option("--json-out", is_flag=True, default=False, help="Output as JSON.")
 def scan(path, json_out):
     """
@@ -210,6 +215,10 @@ def analyze(path, target, depth, no_llm, mock_llm, json_out, api_key):
         python cli.py analyze src/ --target validate_token --depth 3
         python cli.py analyze samples/auth.py --target validate_token --no-llm
     """
+    if not config_exists():
+        console.print("[yellow]No config found. Please run `graphlens init` first.[/yellow]")
+        sys.exit(1)
+
     # ── 1. Parse ──────────────────────────────────────────────────────
     py_files = _collect_py_files(path)
     if not py_files:
@@ -568,8 +577,8 @@ def _print_json(report: ImpactReport, explanation_result):
             {"name": f.qualified_name, "file": f.file_path, "lineno": f.lineno}
             for f in report.direct_callees
         ],
-        "explanation": {
-            "summary": explanation_result.explanation if explanation_result else None,
+        "agent": {
+            "explanation": explanation_result.explanation if explanation_result else None,
             "warnings": explanation_result.change_warnings if explanation_result else [],
             "suggested_tests": explanation_result.suggested_tests if explanation_result else [],
             "model": explanation_result.model_used if explanation_result else None,
@@ -629,15 +638,86 @@ def _print_agent_json(response):
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+EXCLUDE_DIRS = {".venv", "venv", "env", ".git", "node_modules", "dist", "build", "__pycache__"}
+
 def _collect_py_files(path: str) -> list[Path]:
-    """Return all .py files under path (recursively if directory)."""
+    """Return all .py files under path safely (ignoring venvs, etc)."""
     p = Path(path)
     if p.is_file():
         return [p] if p.suffix == ".py" else []
-    return sorted(p.rglob("*.py"))
+    
+    collected = []
+    for f in p.rglob("*.py"):
+        # Check if any parent part is in Exclude list
+        if any(part in EXCLUDE_DIRS for part in f.parts):
+            continue
+        collected.append(f)
+    return sorted(collected)
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────
+
+# ── init command ─────────────────────────────────────────────────────────────
+
+@cli.command()
+def init():
+    """First-time setup wizard for GraphLens."""
+    if config_exists():
+        if not click.confirm("Config already exists. Do you want to overwrite it?"):
+            console.print("Keeping existing config.")
+            return
+
+    key = click.prompt("Gemini API Key", hide_input=True)
+    depth = click.prompt("Default analysis depth", type=int, default=5)
+    top_k = click.prompt("RAG top-k results", type=int, default=8)
+    model = click.prompt("Model name", default="gemini-1.5-flash")
+    
+    cfg = GraphLensConfig(
+        gemini_api_key=key,
+        analysis_depth=depth,
+        rag_top_k=top_k,
+        model_name=model
+    )
+    save_config(cfg)
+    console.print("[green]✓ Configuration saved to ~/.graphlens/config.json[/green]")
+
+# ── reset command ────────────────────────────────────────────────────────────
+
+@cli.command()
+def reset():
+    """Delete the global configuration file."""
+    if not config_exists():
+        console.print("No config file found.")
+        return
+    if click.confirm("Are you sure you want to delete your config?"):
+        reset_config()
+        console.print("[green]✓ Config deleted.[/green]")
+
+# ── status command ───────────────────────────────────────────────────────────
+
+@cli.command()
+@click.argument("path", type=click.Path(), default=".")
+def status(path):
+    """Show current config and index status for a given project path."""
+    if not config_exists():
+        console.print("[yellow]No config found. Run `graphlens init`.[/yellow]")
+        return
+        
+    cfg = load_config()
+    key_display = f"...{cfg.gemini_api_key[-4:]}" if cfg.gemini_api_key else "Not set"
+    console.print(f"Global Config: depth={cfg.analysis_depth}, API Key={key_display}")
+    
+    meta = load_index_meta(path)
+    if meta:
+        console.print(f"Index status for {path}: {meta.get('function_count', 0)} functions, {meta.get('edge_count', 0)} edges.")
+    else:
+        console.print(f"No index found for {path}.")
+
+# ── index command ────────────────────────────────────────────────────────────
+@cli.command()
+def index():
+    """Parse and embed the current directory into ChromaDB."""
+    pass
 
 if __name__ == "__main__":
     cli()
